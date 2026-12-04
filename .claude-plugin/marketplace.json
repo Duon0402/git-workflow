@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "git-workflow-marketplace",
+  "description": "Git workflow rules for Claude Code: exact commit/push/review scope, pre-push review, never committing secrets or local test config, Conventional Commits with Jira ID.",
+  "owner": { "name": "Duon0402", "url": "https://github.com/Duon0402" },
+  "plugins": [
+    {
+      "name": "git-workflow",
+      "source": "./plugins/git-workflow",
+      "description": "Git workflow rules (branch, rebase, push/MR/reply review, pre-push review, secrets & local-config guard, execution report) plus a Conventional Commits + Jira ID commit skill. Per-repo values in .git-workflow.md.",
+      "category": "productivity"
+    }
+  ]
+}

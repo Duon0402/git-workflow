@@ -1,0 +1,10 @@
+{
+  "name": "git-workflow",
+  "version": "0.1.0",
+  "description": "Git workflow rules (branch, rebase, push/MR/reply review, pre-push review, secrets & local-config guard, execution report) plus a Conventional Commits + Jira ID commit skill. Per-repo values in .git-workflow.md.",
+  "author": { "name": "Duon0402", "url": "https://github.com/Duon0402" },
+  "homepage": "https://github.com/Duon0402/git-workflow",
+  "repository": "https://github.com/Duon0402/git-workflow",
+  "license": "MIT",
+  "keywords": ["git", "workflow", "commit", "conventional-commits", "gitlab", "skills"]
+}
