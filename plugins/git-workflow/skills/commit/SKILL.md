@@ -11,11 +11,11 @@ Spec: <https://www.conventionalcommits.org/en/v1.0.0/>
 
 | Input | Rule |
 |-------|------|
-| `args` | First token = Jira ID. Empty → STOP, ask user. |
+| `args` | First token = Jira ID, or `--no-ticket`. Empty → STOP, ask user. |
+| `--no-ticket` | Only for work with no Jira ticket (branch `fix/…` / `chore/…`, or repo without Jira). Subject has no `(<JIRA-ID>)`. Never use it to skip asking for an existing ticket |
 | Jira ID pattern | `[A-Z][A-Z0-9]+-\d+` (e.g. `WRA-46`, `IT-12141`, `ERP-3079`) |
 | `--quick` flag | If present in `args` → see [Quick mode](#quick-mode) |
-| Repo language | Vietnamese (per `git log`) — applies to `subject` + `body` |
-| Meta-rule | Editing this skill uses the same skill: `chore(skill): … (WRA-XX)` — no exception |
+| Repo language | Follow `git log` (default Vietnamese) — applies to `subject` + `body` |
 
 ## Behavior
 
@@ -62,7 +62,7 @@ Heuristic: removing one module breaks feature → atomic. Standalone meaningful 
 
 | Part | Rule |
 |------|------|
-| Format | `<type>(<scope>): <subject> (<JIRA-ID>)` |
+| Format | `<type>(<scope>): <subject> (<JIRA-ID>)` — with `--no-ticket`: `<type>(<scope>): <subject>` |
 | Jira ID position | End of subject, in `()`, exactly one occurrence |
 | Header length | ≤ 100 chars total (target ≤ 72) |
 | `type` / `scope` | English (CC standard) |
@@ -167,7 +167,7 @@ Position: after body, separated by blank line. Format: `Token: value` (CC) or `T
 
 Plain text — one scope per line, `#` lines are comments, blanks/whitespace trimmed.
 
-Sections in this repo's file: top-level modules → sub-feature compounds → cross-cutting. SKILL.md is portable — copy to another repo + create that repo's own `.commit-scopes`, no skill edit needed.
+Suggested sections: top-level modules → sub-feature compounds → cross-cutting. Each repo keeps its own `.commit-scopes`; the skill itself needs no edit.
 
 ## Examples
 

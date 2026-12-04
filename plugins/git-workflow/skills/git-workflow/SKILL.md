@@ -1,6 +1,13 @@
 ---
 name: git-workflow
-description: Git workflow rules — exact scope of "commit" / "push" / "reply review" requests, mandatory pre-push code review, never committing secrets or local/test config changes (env switch, dev URL, debug flags, version fields, lockfile noise), branch naming, rebase onto main, git safety, execution report. Use BEFORE any git operation beyond read-only: starting a task, creating/switching branch, committing, pushing, rebasing, opening an MR/PR, replying to review comments. Reads per-repo config from `.git-workflow.md` at repo root.
+description: >-
+  Git workflow rules — exact scope of commit / push / reply-review requests,
+  mandatory pre-push code review, never committing secrets or local/test config
+  changes (env switch, dev URL, debug flags, version fields, lockfile noise),
+  branch naming, rebase onto main, git safety, execution report.
+  Use BEFORE any git operation beyond read-only — starting a task,
+  creating/switching branch, committing, pushing, rebasing, opening an MR/PR,
+  replying to review comments. Reads per-repo config from .git-workflow.md at repo root.
 ---
 
 # Git Workflow Rules
@@ -18,7 +25,7 @@ Detect when creating config:
 
 | Value | How |
 |-------|-----|
-| Main branch | `git symbolic-ref --short refs/remotes/origin/HEAD` → strip `origin/` |
+| Main branch | `git symbolic-ref --short refs/remotes/origin/HEAD` → strip `origin/`; fails (no origin/HEAD) → `git remote show origin \| sed -n 's/.*HEAD branch: //p'` |
 | Feature prefix | Most common prefix in `git branch -a` / merge commits (`features/`, `feature/`, …) |
 | Platform | `git remote -v` host |
 | Merge strategy | `git log --merges --oneline -5 <main>` — merge commits present → merge; none → squash/rebase |
@@ -76,7 +83,7 @@ Detection is by **what the file / hunk is**, not a fixed file list → works in 
 |----------|----------|
 | Env files | `.env`, `.env.*`, `appsettings.Development.json`, `local.properties`, `*.local.*` |
 | Secrets | Files with API keys, access tokens, passwords, connection strings |
-| Keys / certs | `*.pem`, `*.key`, `*.p12`, `*.keystore`, `*.jks`, `*.mobileprovision`, service-account JSON, `google-services.json` with private data |
+| Keys / certs | `*.pem`, `*.key`, `*.p12`, `*.keystore`, `*.jks`, `*.mobileprovision`, service-account JSON (has `private_key`) |
 | Personal / IDE | `.vscode/`, `.idea/`, local paths, personal settings outside the task |
 
 | Nuance | Rule |
@@ -114,13 +121,13 @@ Detection is by **what the file / hunk is**, not a fixed file list → works in 
 
 | Case | Format | Example |
 |------|--------|---------|
-| Has Jira ticket | `<feature-prefix><JIRA-ID>` | `features/ERPM-89` |
+| Has Jira ticket | `<feature-prefix><JIRA-ID>` | `features/ABC-123` |
 | Bug fix, no ticket | `fix/<mo-ta-ngan>` | `fix/quet-modal-ios-con-lai` |
 | Maintenance / deps, no ticket | `chore/<mo-ta-ngan>` | `chore/nang-framework-1.4.0` |
 
 | Rule | Detail |
 |------|--------|
-| Slug | lowercase, kebab-case, Vietnamese **without diacritics**, ≤ 5 words |
+| Slug | lowercase, kebab-case, ASCII only (Vietnamese → bỏ dấu), ≤ 5 words |
 | One ticket = one branch | New ticket → new branch |
 | Create from | Fresh `origin/<main>`: `git fetch origin && git switch -c <branch> origin/<main>` — not from current HEAD unless user says it depends on it |
 | Switch guard | Dirty worktree → STOP, ask (commit / stash / abort). Never carry or stash changes silently |
@@ -142,11 +149,13 @@ Detection is by **what the file / hunk is**, not a fixed file list → works in 
 |------|------|
 | First push | `git push -u origin <branch>` |
 | MR target | Main branch from config |
-| MR title | `<JIRA-ID>: <tóm tắt tiếng Việt>` |
+| MR title | `<JIRA-ID>: <tóm tắt>`; no ticket → `<type>: <tóm tắt>` (same type as the commit) |
 | MR description | What changed · why · how to test · screenshots if UI |
 | After create | Return MR URL. Never merge, never approve |
-| Review fixes | **New commit** per round — never amend/squash reviewed commits. Message: `fix(<scope>): sửa theo review MR !<n> — <tóm tắt> (<JIRA-ID>)` |
-| Reply | After push succeeds: reply in each thread what was changed (+ commit hash), or why not changed. Platform CLI (`glab mr note` / `glab api` discussions, `gh pr comment` / `gh api`) |
+| Review fixes | **New commit** per round — never amend/squash reviewed commits. Message: `fix(<scope>): sửa theo review MR !<n> — <tóm tắt> (<JIRA-ID>)` (no ticket → drop `(<JIRA-ID>)`) |
+| Reply | After push succeeds: reply **inside each thread** (not a new top-level comment) — what changed + commit hash, or why not changed |
+| GitLab | List: `glab mr note list <mr>` → discussion id. Reply: `glab mr note create <mr> --reply <discussion-id> -m "<text>"` |
+| GitHub | List: `gh api repos/{owner}/{repo}/pulls/<n>/comments` → comment id. Reply: `gh api repos/{owner}/{repo}/pulls/<n>/comments/<id>/replies -f body="<text>"` |
 
 ## 7. Execution report
 
